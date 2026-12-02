@@ -1,0 +1,37 @@
+<?php
+$legalFields = [
+    'sede_legale' => 'Sede legale ',
+    'p_iva' => 'P. IVA e C.F. ',
+    'pec' => 'PEC ',
+];
+$legalParts = [];
+foreach ($legalFields as $field => $label) {
+    if ($siteCompany[$field] !== '') {
+        $legalParts[] = $label . $siteCompany[$field];
+    }
+}
+?>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="index.php"><span class="brand-mark" aria-hidden="true"></span><span><?= $brandName ?></span></a>
+        <p>Guide su viabilità, pedaggi e soste</p>
+      </div>
+      <nav aria-label="Informazioni sul sito">
+        <a href="chi-siamo.php">Chi siamo</a>
+        <a href="servizi.php">Guide</a>
+        <a href="contatti.php">Contatti</a>
+        <a href="privacy-policy.php">Privacy</a>
+        <a href="cookie-policy.php">Cookie</a>
+        <a href="condizioni-utilizzo.php">Condizioni di utilizzo</a>
+      </nav>
+    </div>
+    <p class="legal-line">&copy; <?= date('Y') ?> <?= $brandName ?> · Dati anagrafici provvisori<?= $legalParts ? ' · ' . implode(' · ', $legalParts) : '' ?></p>
+  </div>
+</footer>
+<?php if (!empty($pageScripts)) { echo $pageScripts; } ?>
+<script src="cb.js" defer></script>
+<script src="motion.js" defer></script>
+</body>
+</html>
