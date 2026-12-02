@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/_config.php';
 $pageTitle = 'Chi siamo';
-$pageDescription = 'Scopri il progetto informativo Viaggia Senza Soste.';
+$pageDescription = 'Scopri il progetto informativo Viaggio Senza Soste.';
 include __DIR__ . '/header.php';
 ?>
 <main>
@@ -9,8 +9,8 @@ include __DIR__ . '/header.php';
     <div class="wrap about-layout">
       <div class="about-intro">
         <p class="eyebrow">Chi siamo</p>
-        <h1>Viaggia Senza Soste</h1>
-        <p>Viaggia Senza Soste raccoglie guide pratiche per chi si sposta su strada in auto o furgone.</p>
+        <h1>Viaggio Senza Soste</h1>
+        <p>Viaggio Senza Soste raccoglie guide pratiche per chi si sposta su strada in auto o furgone.</p>
       </div>
       <figure class="about-photo">
         <img src="foto-mobilita/azienda.webp" alt="Colleghi riuniti in un ufficio operativo" width="1536" height="1024" fetchpriority="high">

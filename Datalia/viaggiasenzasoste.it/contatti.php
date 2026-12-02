@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/_config.php';
 $pageTitle = 'Contatti';
-$pageDescription = 'Richiedi un ricontatto per informazioni sulle guide di Viaggia Senza Soste.';
+$pageDescription = 'Richiedi un ricontatto per informazioni sulle guide di Viaggio Senza Soste.';
 include __DIR__ . '/header.php';
 ?>
 <main class="contact">
