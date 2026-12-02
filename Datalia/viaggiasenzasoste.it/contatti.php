@@ -17,25 +17,33 @@ include __DIR__ . '/header.php';
       <h2 id="referente">I tuoi recapiti</h2>
       <p class="form-note">Compila tutti i campi contrassegnati con *.</p>
       <form id="leadForm" action="lead.php" method="post" novalidate>
-        <div class="form-group">
-          <label for="fNome">Nome e cognome *</label>
-          <input id="fNome" name="nome" autocomplete="name" required aria-describedby="errore-nome">
-          <div class="field-error" id="errore-nome" data-error-for="fNome"></div>
-        </div>
-        <div class="form-group">
-          <label for="fTel">Cellulare *</label>
-          <input id="fTel" name="telefono" type="tel" autocomplete="tel" required aria-describedby="errore-tel">
-          <div class="field-error" id="errore-tel" data-error-for="fTel"></div>
-        </div>
-        <div class="form-group">
-          <label for="fEmail">Email</label>
-          <input id="fEmail" name="email" type="email" autocomplete="email" aria-describedby="errore-email">
-          <div class="field-error" id="errore-email" data-error-for="fEmail"></div>
-        </div>
+<?php
+        // Campi attivi della landing (DBC2 → campi_form); etichette del sito per i campi storici.
+        $labelsSito = ['nome_cognome' => 'Nome e cognome', 'telefono' => 'Cellulare', 'email' => 'Email'];
+        include __DIR__ . '/_campi-form.php';
+        ?>
+<?php
+        // Consensi mostrati solo se abilitati sulla landing (0=ricontatto, 1=privacy,
+        // 2=marketing). Se i dati della landing non sono disponibili (API giù e nessuna
+        // cache) mostro ricontatto e privacy, che restano obbligatori.
+        $landingNota = $LANDING_PAGE['id'] !== '';
+        $mostraRicontatto = !$landingNota || $LANDING_PAGE['mostra_consenso_0'] !== '';
+        $mostraPrivacy = !$landingNota || $LANDING_PAGE['mostra_consenso_1'] !== '';
+        $mostraMarketing = $landingNota && $LANDING_PAGE['mostra_consenso_2'] !== '';
+        ?>
+<?php if ($mostraPrivacy || $mostraRicontatto || $mostraMarketing) { ?>
         <div class="consents">
+<?php if ($mostraPrivacy) { ?>
           <label><input type="checkbox" name="consenso_privacy" required><span>Dichiaro di aver letto l’<a href="privacy-policy.php">informativa privacy</a>. *</span></label>
+<?php } ?>
+<?php if ($mostraRicontatto) { ?>
           <label><input type="checkbox" name="consenso_ricontatto" required><span>Chiedo di essere ricontattato per informazioni sulle guide. *</span></label>
+<?php } ?>
+<?php if ($mostraMarketing) { ?>
+          <label><input type="checkbox" name="consenso_marketing"><span>Acconsento a ricevere comunicazioni promozionali da <?= $siteCompany['company_name'] !== '' ? $siteCompany['company_name'] : 'noi' ?> tramite telefono, email, SMS e altri strumenti di comunicazione.</span></label>
+<?php } ?>
         </div>
+<?php } ?>
         <button type="submit" class="button" id="btnSubmit" disabled>Invia la richiesta</button>
         <p class="field-error" id="lead-error" role="alert" hidden></p>
       </form>

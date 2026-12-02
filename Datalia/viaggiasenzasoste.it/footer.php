@@ -1,7 +1,10 @@
 <?php
+// Dati legali dall'API (vedi $siteCompany in _config.php): solo quelli compilati.
 $legalFields = [
+    'company_name' => '',
     'sede_legale' => 'Sede legale ',
     'p_iva' => 'P. IVA e C.F. ',
+    'numero_rea' => 'REA ',
     'pec' => 'PEC ',
 ];
 $legalParts = [];
@@ -27,7 +30,7 @@ foreach ($legalFields as $field => $label) {
         <a href="condizioni-utilizzo.php">Condizioni di utilizzo</a>
       </nav>
     </div>
-    <p class="legal-line">&copy; <?= date('Y') ?> <?= $brandName ?> · Dati anagrafici provvisori<?= $legalParts ? ' · ' . implode(' · ', $legalParts) : '' ?></p>
+    <p class="legal-line">&copy; <?= date('Y') ?> <?= $brandName ?><?= $legalParts ? ' · ' . implode(' · ', $legalParts) : '' ?></p>
   </div>
 </footer>
 <?php if (!empty($pageScripts)) { echo $pageScripts; } ?>

@@ -5,12 +5,10 @@
 $SITE_DIR = __DIR__;
 require dirname(__DIR__, 2) . '/_shared/config.php';
 
-// Anagrafica pubblica provvisoria di Pedaggio Pratico. Sostituire con i dati verificati prima della pubblicazione.
-$siteCompany = [
-    'company_name' => 'Pedaggio Pratico',
-    'sede_legale' => 'Via Esempio 10, 20100 Milano',
-    'p_iva' => '00000000000',
-    'email_supporto' => '',
-    'email_dpo' => '',
-    'pec' => '',
-];
+// Anagrafica pubblica del sito: dall'API (istanza VS, blocco "company" di
+// GET /landing-pages/{LANDING_PAGE_ID}), valori già puliti per l'HTML ('' se il
+// campo non è compilato in DBC2). La usano footer, informativa, contatti e condizioni.
+$siteCompany = [];
+foreach (['company_name', 'sede_legale', 'p_iva', 'numero_rea', 'email_supporto', 'email_dpo', 'pec'] as $campo) {
+    $siteCompany[$campo] = $COMPANY[$campo];
+}
