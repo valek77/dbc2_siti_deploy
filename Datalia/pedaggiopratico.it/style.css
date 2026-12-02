@@ -202,6 +202,8 @@ h3 { font-size: 1.38rem; }
 .service-intro { background: var(--deep); color: var(--white); padding-block: clamp(2.5rem, 6vw, 5rem); }
 .service-intro h1 { font-size: clamp(2.5rem, 6vw, 5rem); }
 .service-intro .lede { max-width: 62ch; margin-bottom: 0; }
+.service-download { margin-top: 1.5rem; }
+.service-download:focus-visible { outline-color: var(--yellow); }
 .guide { padding-bottom: clamp(3rem, 7vw, 6rem); }
 .guide-index { padding-block: 1.4rem; border-bottom: 1px solid var(--line); }
 .guide-index a { background: #e7efff; border-radius: 1.5rem; padding: .5rem .85rem; color: var(--night); }

@@ -10,6 +10,7 @@ include __DIR__ . '/header.php';
       <div>
         <h1>Guide alla <em>viabilità</em></h1>
         <p class="lede">Consulta le informazioni su pedaggi, parcheggi e trasferte. Prima di partire, controlla la segnaletica e gli avvisi dei gestori del percorso.</p>
+        <a class="button service-download" href="output/pdf/guida-alla-viabilita.pdf" download>Scarica la guida informativa (PDF) <span aria-hidden="true">↓</span></a>
       </div>
       <img class="service-photo" src="foto-mobilita/casello.webp" alt="Un furgone si avvicina a un casello autostradale" fetchpriority="high">
     </div>

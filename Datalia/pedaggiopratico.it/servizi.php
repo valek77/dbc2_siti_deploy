@@ -10,6 +10,7 @@ include __DIR__ . '/header.php';
       <div>
         <h1>Servizi di telepedaggio <em>per aziende.</em></h1>
         <p class="lede">Dai pedaggi alle soste, scopri come funzionano i servizi di telepedaggio e cosa verificare prima di metterti in viaggio. La disponibilità dipende dalla soluzione e dai servizi abilitati sul contratto.</p>
+        <a class="button service-download" href="output/pdf/guida-telepedaggio-aziende.pdf" download>Scarica la guida informativa (PDF) <span aria-hidden="true">↓</span></a>
       </div>
       <img class="service-photo" src="casello-autostradale.webp" alt="Furgone in avvicinamento a un casello autostradale illuminato" fetchpriority="high">
     </div>
