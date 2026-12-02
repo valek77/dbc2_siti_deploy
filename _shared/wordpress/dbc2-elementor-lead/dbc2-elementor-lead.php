@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       DBC2 Lead per Elementor
  * Description:       Aggiunge ai form di Elementor Pro l'azione "Invia lead a DBC2": a ogni invio il lead viene inoltrato lato server a POST {DBC2_API_BASE}/lead, con il token che resta sul server.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Datalia
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DBC2_LEAD_VERSION', '1.0.0');
+define('DBC2_LEAD_VERSION', '1.1.0');
 define('DBC2_LEAD_DIR', __DIR__);
 define('DBC2_LEAD_OPTION_LANDING', 'dbc2_lead_landing_id');
 

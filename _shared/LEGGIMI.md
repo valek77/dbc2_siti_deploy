@@ -71,7 +71,8 @@ $COMPANY['company_name']        // azienda intestataria
 Chiavi disponibili:
 - **`$LANDING_PAGE`**: `id, url, titolo, nome_portale, operatore_energetico_id, company_id,
   p_iva, sede_legale, sede_operativa, pec, privacy_version, mostra_consenso_0,
-  mostra_consenso_1, mostra_consenso_2, logo_url, logo2_url, created_at, updated_at`
+  mostra_consenso_1, mostra_consenso_2, logo_url, logo2_url, settore, campi_form,
+  created_at, updated_at`
 - **`$OPERATORE`**: `id, nome_marketing, nome_legale, indirizzo, sede_operativa,
   partita_iva, email_supporto, pec, email_dpo, capitale_sociale, telefono,
   numero_rea, logo_url, logo2_url, created_at, updated_at`
@@ -86,6 +87,68 @@ Esempio di stampa:
 <p>P.IVA <?= $COMPANY['p_iva'] ?> — <?= $LANDING_PAGE['sede_legale'] ?></p>
 <?php if ($LANDING_PAGE['mostra_consenso_0']): ?> ...consenso commerciale... <?php endif; ?>
 ```
+
+### Campi del form lead configurabili per landing (`$CAMPI_FORM`)
+
+Ogni landing può raccogliere campi in più oltre a nome, cellulare ed email
+(`GET /landing-pages/{id}` → `landing_page.campi_form`, solo i campi **attivi**,
+nell'ordine in cui mostrarli). `config.php` li espone già normalizzati in
+`$CAMPI_FORM`: lista di `['chiave', 'label', 'gruppo', 'obbligatorio', 'opzioni']`,
+valori **grezzi** (stampare con `e()`). Senza configurazione, o con l'API vecchia,
+contiene i campi storici: `nome_cognome` e `telefono` obbligatori, `email` facoltativa.
+`$LANDING_PAGE['settore']` è il settore della landing (`energia`, `telefonia`, ...).
+
+```php
+<?php foreach ($CAMPI_FORM as $f): if (in_array($f['chiave'], ['nome_cognome', 'telefono', 'email'], true)) continue; ?>
+  <label><?= e($f['label']) ?><?= $f['obbligatorio'] ? ' *' : '' ?></label>
+  <?php if ($f['opzioni']): ?>
+    <select name="<?= e($f['chiave']) ?>" <?= $f['obbligatorio'] ? 'required' : '' ?>>
+      <option value=""></option>
+      <?php foreach ($f['opzioni'] as $o): ?><option value="<?= e($o) ?>"><?= e($o) ?></option><?php endforeach; ?>
+    </select>
+  <?php else: ?>
+    <input name="<?= e($f['chiave']) ?>" <?= $f['obbligatorio'] ? 'required' : '' ?>>
+  <?php endif; ?>
+<?php endforeach; ?>
+```
+
+Il proxy `lead_proxy.php` inoltra a `POST /lead`, oltre ai campi storici, **solo** le
+chiavi dell'elenco `dbc2_lead_extra_fields()` (`_shared/dbc2_lib.php`), con gli spazi ai
+bordi tolti; i campi vuoti non vengono inviati. Obbligatorietà e formato li verifica
+l'API (422 con il dettaglio in `errors.<chiave>`); un campo non attivo sulla landing
+viene ignorato. Se la landing usa `nome` + `cognome` al posto di `nome_cognome`, basta
+inviare quelli. `lead-form.js` deve mettere questi campi nel JSON con la stessa chiave.
+
+### Siti su un'altra istanza DBC2 (`DBC2_ISTANZA`)
+
+Le istanze DBC2 sono due: **DBC2** (default, quella di tutti i siti) e **VS**
+(oggi `Datalia/pedaggiopratico.it` e `Datalia/viaggiasenzasoste.it`). Un sito su VS lo
+dichiara nel suo `.env` versionato, **senza segreti**:
+
+```
+DBC2_ISTANZA=VS
+LANDING_PAGE_ID=<id della landing SU VS>
+```
+
+URL e token di VS stanno nell'ambiente del server, accanto a quelli default (che non cambiano):
+
+```ini
+env[DBC2_API_BASE_VS] = "https://<istanza-vs>/api"
+env[DBC2_TOKEN_VS]    = "N|xxxxxxxx..."
+```
+
+(virgolette obbligatorie, poi restart di php-fpm). La scelta la fa `dbc2_api_config()`
+(`_shared/dbc2_lib.php`), usata sia da `config.php` sia da `lead_proxy.php`.
+
+- **Gli ID sono per istanza**: la landing 2 di VS non è la landing 2 di DBC2.
+- **Fail closed**: se `DBC2_ISTANZA` è impostata ma `DBC2_API_BASE_<ISTANZA>` o
+  `DBC2_TOKEN_<ISTANZA>` mancano, il sito **non** ripiega sull'istanza default (mostrerebbe i
+  dati legali di un'altra landing e manderebbe lì i lead). Il sito usa la cache o i valori
+  vuoti, il proxy risponde 500 e l'errore finisce nel log PHP.
+- Per una terza istanza basta un altro nome (lettere, cifre, `_`), senza toccare il codice.
+- Audit: `_shared/audit.php` legge `DBC2_ISTANZA` di ogni sito e usa
+  `DBC2_API_BASE_<ISTANZA>` / `DBC2_TOKEN_<ISTANZA>` (ambiente o `_shared/.env`).
+- Dopo aver cambiato istanza o ID, cancella `.company-cache.json` del sito.
 
 ## I due "mondi" sono a specchio (importante)
 

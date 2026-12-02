@@ -56,6 +56,21 @@ e non è visibile a chi accede al pannello.
    (`mostra_consenso_0/1`); se DBC2 non risponde, sono considerati obbligatori.
    Il marketing non è mai obbligatorio.
 
+4. **Campi aggiuntivi configurati sulla landing** (`campi_form` in DBC2: partita IVA,
+   codice fiscale, tipo cliente, ...): aggiungi al form un campo con **ID uguale alla
+   chiave API**, ad esempio `partita_iva`, `tipo_cliente`, `ragione_sociale`, `note`.
+   Chiavi riconosciute: `nome`, `cognome`, `telefono_fisso`, `fascia_oraria_contatto`,
+   `note`, `codice_fiscale`, `data_nascita` (AAAA-MM-GG), `sesso` (`M`/`F`),
+   `luogo_nascita`, `tipo_cliente`, `ragione_sociale`, `partita_iva`,
+   `codice_fiscale_azienda`, `pec`, `codice_sdi`, `referente_ruolo`, `settore_ateco`,
+   `numero_dipendenti`. Per i campi a scelta (`tipo_cliente`, `fascia_oraria_contatto`,
+   `numero_dipendenti`, `sesso`) i valori delle opzioni devono essere **esattamente**
+   quelli dell'API (es. `privato`, `azienda`, `1-9`, `250+`).
+   Se la landing usa `nome` + `cognome` al posto di `nome_cognome`, crea due campi con
+   ID `nome` e `cognome` e lascia vuoto "Campo nome e cognome".
+   I campi vuoti non vengono inviati; obbligatorietà e formato li controlla DBC2, che in
+   caso di errore restituisce un messaggio mostrato sotto il campo con quell'ID.
+
 ## Cosa viene inviato
 
 ```json
@@ -64,9 +79,13 @@ e non è visibile a chi accede al pannello.
   "landing_page_url": "https://<url registrato della landing>",
   "consenso_0": true, "consenso_1": true, "consenso_2": false,
   "ip": "<IP visitatore>", "user_agent": "<UA visitatore>",
-  "offerta_id": 12
+  "offerta_id": 12,
+  "partita_iva": "…", "tipo_cliente": "azienda"
 }
 ```
+
+Gli ultimi due sono esempi di campi aggiuntivi: inviati solo se il form ha un campo con
+quell'ID e il visitatore lo ha compilato.
 
 - `landing_page_url` è `landing_page.url` da `GET /landing-pages/{id}`, in cache 1 ora
   (transient). Dopo un errore non riprova per 5 minuti e usa l'ultima copia valida.

@@ -178,6 +178,21 @@ class DBC2_Lead_Client
         return $url;
     }
 
+    /**
+     * Campi del form lead configurabili per landing, oltre a nome_cognome, telefono,
+     * email, consensi e offerta_id. Stesso elenco di dbc2_lead_extra_fields()
+     * (_shared/dbc2_lib.php): tenerli allineati.
+     */
+    public static function extra_fields()
+    {
+        return [
+            'nome', 'cognome', 'telefono_fisso', 'fascia_oraria_contatto', 'note',
+            'codice_fiscale', 'data_nascita', 'sesso', 'luogo_nascita',
+            'tipo_cliente', 'ragione_sociale', 'partita_iva', 'codice_fiscale_azienda',
+            'pec', 'codice_sdi', 'referente_ruolo', 'settore_ateco', 'numero_dipendenti',
+        ];
+    }
+
     public static function normalize_phone($value)
     {
         // Solo cifre; ammesso il "+" iniziale del prefisso +39.

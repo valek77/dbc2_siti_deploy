@@ -16,6 +16,8 @@
  * FONTE DI VERITÀ: API Datalia. Imposta il token PRIMA di lanciare:
  *   PowerShell:  $env:DBC2_TOKEN="2|xxxx"; php _shared/audit.php
  *   bash:        DBC2_TOKEN="2|xxxx" php _shared/audit.php
+ * Siti su un'altra istanza (DBC2_ISTANZA=VS nel loro .env): impostare anche
+ *   DBC2_API_BASE_VS e DBC2_TOKEN_VS (ambiente o _shared/.env).
  * Senza token, i controlli "canonici" usano la cache .company-cache.json
  * per-sito quando presente (fallback offline, dati potenzialmente vecchi).
  *
@@ -68,7 +70,27 @@ if ($apiBase === '') {
     $apiBase = 'https://dbc2.datalia.it/api';
 }
 
-$canon = new Canonical($apiBase, $token, $root, (bool) $opts['refresh']);
+// Istanze DBC2 diverse dalla default (DBC2_ISTANZA nel .env del sito, es. VS):
+// DBC2_API_BASE_<ISTANZA> / DBC2_TOKEN_<ISTANZA> dall'ambiente o da _shared/.env.
+$instanceResolver = function ($istanza) {
+    static $shared = null;
+    if ($shared === null) {
+        $shared = is_file(__DIR__ . '/.env') ? load_env(__DIR__ . '/.env') : [];
+    }
+    if (!preg_match('/^[A-Z0-9_]{1,32}$/', $istanza)) {
+        return ['', ''];
+    }
+    $get = function ($k) use ($shared) {
+        $v = getenv($k);
+        if ($v !== false && $v !== '') {
+            return clean_env_value($v);
+        }
+        return isset($shared[$k]) ? clean_env_value($shared[$k]) : '';
+    };
+    return [$get('DBC2_API_BASE_' . $istanza), $get('DBC2_TOKEN_' . $istanza)];
+};
+
+$canon = new Canonical($apiBase, $token, $root, (bool) $opts['refresh'], $instanceResolver);
 
 // --- Esecuzione ----------------------------------------------------------
 $audit = new Audit($root, $opts, $canon);

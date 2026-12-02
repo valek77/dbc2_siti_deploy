@@ -92,6 +92,42 @@ if (!function_exists('get_env_var')) {
     }
 }
 
+if (!function_exists('dbc2_api_config')) {
+    /**
+     * Istanza DBC2 a cui punta il sito: restituisce [apiBase, token, istanza].
+     *
+     * Le istanze sono due (l'elenco non è fisso):
+     *   - DBC2 (default): nessuna DBC2_ISTANZA -> DBC2_API_BASE / DBC2_TOKEN;
+     *   - VS (o altra):   DBC2_ISTANZA=VS nel .env del sito -> DBC2_API_BASE_VS / DBC2_TOKEN_VS.
+     * Le variabili con suffisso si leggono come le altre (sistema, poi .env): il token
+     * resta nell'ambiente del server, il .env versionato dice solo QUALE istanza usare.
+     *
+     * Fail closed: con un'istanza impostata ma non configurata (o con un nome non
+     * valido) restituisce base e token VUOTI, MAI quelli di default: un
+     * LANDING_PAGE_ID esiste solo dentro la sua istanza, e ripiegare su un'altra
+     * mostrerebbe i dati legali di un'altra landing e manderebbe lì i lead.
+     * istanza = '' per il default, il nome in maiuscolo altrimenti.
+     */
+    function dbc2_api_config(array $env_file)
+    {
+        $istanza = strtoupper(get_env_var('DBC2_ISTANZA', $env_file));
+        if ($istanza === '' || $istanza === 'DBC2') {
+            return [rtrim(get_env_var('DBC2_API_BASE', $env_file), '/'), get_env_var('DBC2_TOKEN', $env_file), ''];
+        }
+        if (!preg_match('/^[A-Z0-9_]{1,32}$/', $istanza)) {
+            error_log('dbc2: DBC2_ISTANZA non valida: usare solo lettere, cifre e _');
+            return ['', '', $istanza];
+        }
+        $apiBase = rtrim(get_env_var('DBC2_API_BASE_' . $istanza, $env_file), '/');
+        $token = get_env_var('DBC2_TOKEN_' . $istanza, $env_file);
+        if ($apiBase === '' || $token === '') {
+            error_log('dbc2: istanza ' . $istanza . ' non configurata (DBC2_API_BASE_' . $istanza
+                . ' / DBC2_TOKEN_' . $istanza . ' mancanti)');
+        }
+        return [$apiBase, $token, $istanza];
+    }
+}
+
 if (!function_exists('dbc2_cache_file')) {
     /**
      * Percorso del file cache del sito. Di norma <cartella sito>/.company-cache.json;
@@ -409,9 +445,145 @@ if (!function_exists('dbc2_landing_fields')) {
             'mostra_consenso_2',
             'logo_url',
             'logo2_url',
+            'settore',      // energia, telefonia, fotovoltaico, ... (aggiunta API "campi del form")
+            'campi_form',   // lista dei campi ATTIVI del form lead (array, vedi dbc2_campi_form)
             'created_at',
             'updated_at',
         ];
+    }
+}
+
+if (!function_exists('dbc2_lead_extra_fields')) {
+    /**
+     * Campi del form lead configurabili per landing ("Campi del form lead
+     * configurabili per landing"), OLTRE a quelli storici (nome_cognome,
+     * telefono, email, consensi, offerta_id). Sono le sole chiavi che i proxy
+     * inoltrano a POST /lead: un campo non attivo sulla landing viene ignorato
+     * dall'API, la validazione (obbligatorietà, formato) la fa l'API (422).
+     */
+    function dbc2_lead_extra_fields()
+    {
+        return [
+            // anagrafica
+            'nome',
+            'cognome',
+            'telefono_fisso',
+            'fascia_oraria_contatto',
+            'note',
+            // privati
+            'codice_fiscale',
+            'data_nascita',
+            'sesso',
+            'luogo_nascita',
+            // aziende
+            'tipo_cliente',
+            'ragione_sociale',
+            'partita_iva',
+            'codice_fiscale_azienda',
+            'pec',
+            'codice_sdi',
+            'referente_ruolo',
+            'settore_ateco',
+            'numero_dipendenti',
+        ];
+    }
+}
+
+if (!function_exists('dbc2_lead_build_payload')) {
+    /**
+     * Payload per POST /lead a partire dai valori inviati dal form ($in) e dai dati
+     * che fornisce il SERVER ($server: landing_page_url, ip, user_agent).
+     * Unica logica condivisa da lead_proxy.php (siti PHP); il plugin WordPress ne
+     * replica le regole. Regole:
+     *   - testi: spazi ai bordi tolti (come fa l'API); i campi extra vuoti non si inviano;
+     *   - nome_cognome: se vuoto ma arrivano nome/cognome, non si invia (l'API compone
+     *     il nome completo); se mancano tutti si invia '' e l'API risponde 422 come prima;
+     *   - telefono: solo cifre, "+" iniziale ammesso;
+     *   - solo chiavi note: niente campi arbitrari verso l'API.
+     */
+    function dbc2_lead_build_payload(array $in, array $server)
+    {
+        $str = function ($k) use ($in) {
+            return isset($in[$k]) && is_scalar($in[$k]) ? trim((string) $in[$k]) : '';
+        };
+        $payload = [];
+
+        $nomeCognome = $str('nome_cognome');
+        if ($nomeCognome !== '' || ($str('nome') === '' && $str('cognome') === '')) {
+            $payload['nome_cognome'] = $nomeCognome;
+        }
+        // Solo cifre; ammesso il "+" iniziale del prefisso +39.
+        $payload['telefono'] = preg_replace('/(?!^\+)[^\d]/', '', $str('telefono'));
+        $email = $str('email');
+        $payload['email'] = $email !== '' ? $email : null;
+
+        foreach (dbc2_lead_extra_fields() as $k) {
+            $v = $str($k);
+            if ($v !== '') {
+                $payload[$k] = $v;
+            }
+        }
+
+        $payload['landing_page_url'] = (string) ($server['landing_page_url'] ?? '');
+        // Consensi: valori reali scelti dal visitatore (0=ricontatto, 1=privacy, 2=marketing).
+        $payload['consenso_0'] = !empty($in['consenso_0']);
+        $payload['consenso_1'] = !empty($in['consenso_1']);
+        $payload['consenso_2'] = !empty($in['consenso_2']);
+        $payload['ip'] = $server['ip'] ?? null;
+        $payload['user_agent'] = $server['user_agent'] ?? null;
+
+        if (isset($in['offerta_id']) && is_scalar($in['offerta_id']) && $in['offerta_id'] !== '') {
+            $payload['offerta_id'] = (int) $in['offerta_id'];
+        }
+        return $payload;
+    }
+}
+
+if (!function_exists('dbc2_campi_form')) {
+    /**
+     * Normalizza landing_page.campi_form (GREZZO, dalla risposta API) in una lista
+     * di campi attivi, nell'ordine dato dall'API:
+     *   ['chiave' => string, 'label' => string, 'gruppo' => string,
+     *    'obbligatorio' => bool, 'opzioni' => string[]]
+     * Valori NON escapati: usare e() in output. Senza configurazione (chiave assente
+     * o lista vuota) restituisce i campi storici: nome_cognome e telefono obbligatori,
+     * email facoltativa.
+     */
+    function dbc2_campi_form($landingPage)
+    {
+        $raw = is_array($landingPage) && isset($landingPage['campi_form']) ? $landingPage['campi_form'] : null;
+        $out = [];
+        if (is_array($raw)) {
+            foreach ($raw as $f) {
+                if (!is_array($f) || !isset($f['chiave']) || !is_string($f['chiave']) || $f['chiave'] === '') {
+                    continue;
+                }
+                $opzioni = [];
+                if (isset($f['opzioni']) && is_array($f['opzioni'])) {
+                    foreach ($f['opzioni'] as $o) {
+                        if (is_scalar($o)) {
+                            $opzioni[] = (string) $o;
+                        }
+                    }
+                }
+                $out[] = [
+                    'chiave' => $f['chiave'],
+                    'label' => isset($f['label']) && is_scalar($f['label']) ? (string) $f['label'] : $f['chiave'],
+                    'gruppo' => isset($f['gruppo']) && is_scalar($f['gruppo']) ? (string) $f['gruppo'] : '',
+                    'obbligatorio' => isset($f['obbligatorio'])
+                        && (is_bool($f['obbligatorio']) ? $f['obbligatorio'] : filter_var((string) $f['obbligatorio'], FILTER_VALIDATE_BOOLEAN)),
+                    'opzioni' => $opzioni,
+                ];
+            }
+        }
+        if ($out === []) {
+            $out = [
+                ['chiave' => 'nome_cognome', 'label' => 'Nome e cognome', 'gruppo' => 'anagrafica', 'obbligatorio' => true, 'opzioni' => []],
+                ['chiave' => 'telefono', 'label' => 'Cellulare', 'gruppo' => 'anagrafica', 'obbligatorio' => true, 'opzioni' => []],
+                ['chiave' => 'email', 'label' => 'Email', 'gruppo' => 'anagrafica', 'obbligatorio' => false, 'opzioni' => []],
+            ];
+        }
+        return $out;
     }
 }
 

@@ -159,6 +159,9 @@ class Audit
             'has_env' => is_file($abs . '/.env'),
             'landing_id' => $landing,
             'company_id' => $company,
+            // Istanza DBC2 del sito ('' = default; es. 'VS'), vedi dbc2_api_config().
+            'istanza' => isset($env['DBC2_ISTANZA']) && strtoupper(clean_env_value($env['DBC2_ISTANZA'])) !== 'DBC2'
+                ? strtoupper(clean_env_value($env['DBC2_ISTANZA'])) : '',
             'sito_web' => isset($env['SITO_WEB']) ? clean_env_value($env['SITO_WEB']) : '',
             'operatore_env' => isset($env['OPERATORE_ENERGETICO']) ? clean_env_value($env['OPERATORE_ENERGETICO']) : '',
             'cache_file' => is_file($abs . '/.company-cache.json') ? $abs . '/.company-cache.json' : '',
@@ -855,7 +858,9 @@ class Audit
         $map = [];
         foreach ($this->allSites as $s) {
             if ($s['landing_id'] !== '') {
-                $map[$s['landing_id']][] = $s['dir'];
+                // Gli ID sono per istanza: la landing 2 di VS non è la landing 2 di DBC2.
+                $key = ($s['istanza'] !== '' ? $s['istanza'] . ' ' : '') . $s['landing_id'];
+                $map[$key][] = $s['dir'];
             }
         }
         foreach ($map as $id => $dirs) {

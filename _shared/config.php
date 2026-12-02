@@ -83,8 +83,8 @@ define('DEBUG_MODE', false); // METTERE true SOLO per diagnosi: stampa i [DEBUG]
 // --- 1. Lettura variabili (sistema + .env) -------------------------------
 
 $env_file = load_env($SITE_DIR . '/.env');
-$API_BASE = rtrim(get_env_var('DBC2_API_BASE', $env_file), '/');
-$TOKEN = get_env_var('DBC2_TOKEN', $env_file);
+// Istanza DBC2: default, oppure quella indicata da DBC2_ISTANZA nel .env (es. VS).
+list($API_BASE, $TOKEN, $ISTANZA) = dbc2_api_config($env_file);
 $COMPANY_ID = get_env_var('COMPANY_ID', $env_file);
 // API nuova: se valorizzato, ha la PRECEDENZA su COMPANY_ID (vedi scelta più sotto).
 $LANDING_PAGE_ID = get_env_var('LANDING_PAGE_ID', $env_file);
@@ -243,6 +243,13 @@ if ($is_new_shape) {
     // Nessuna offerta con l'API vecchia: lista vuota (mondo a specchio).
     $OFFERTE = [];
 }
+
+// Campi ATTIVI del form lead della landing (landing_page.campi_form), nell'ordine
+// in cui mostrarli: lista di ['chiave','label','gruppo','obbligatorio','opzioni'].
+// Valori GREZZI: stampare con e(). Senza configurazione (o con l'API vecchia) sono
+// i campi storici: nome_cognome + telefono obbligatori, email facoltativa.
+// $LANDING_PAGE['settore'] indica il settore della landing (energia, telefonia, ...).
+$CAMPI_FORM = dbc2_campi_form($is_new_shape && isset($payload['landing_page']) ? $payload['landing_page'] : []);
 
 // --- 5. Variabili "piatte" da $company (popolate SOLO con l'API vecchia) ---
 // Così nelle pagine puoi usare direttamente $p_iva, $company_name, $pec, ...

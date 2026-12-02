@@ -15,6 +15,9 @@
  * Variabili (sistema prima, poi .env del sito):
  *   DBC2_API_BASE  es. https://dbc2.datalia.it/api
  *   DBC2_TOKEN     token Sanctum (segreto)
+ *   DBC2_ISTANZA   facoltativa, nel .env del sito: istanza DBC2 diversa dalla
+ *                  default (es. VS) -> usa DBC2_API_BASE_VS / DBC2_TOKEN_VS
+ *                  (vedi dbc2_api_config in dbc2_lib.php)
  *   DBC2_IP_HEADER facoltativa: header $_SERVER fidato con l'IP del visitatore
  *                  quando il sito è dietro un NOSTRO CDN/reverse proxy
  *                  (es. HTTP_CF_CONNECTING_IP). Vuota -> REMOTE_ADDR.
@@ -24,6 +27,8 @@
  *   - landing_page_url: l'URL registrato (landing_page.url dalla cache della
  *     landing), senza query string;
  *   - telefono: solo cifre (+ iniziale ammesso);
+ *   - campi aggiuntivi configurabili per landing (landing_page.campi_form):
+ *     inoltrati solo se nell'elenco noto (dbc2_lead_extra_fields), testo trim-mato;
  *   - mai ripetere un invio che ha ricevuto 201 (ogni lead fa partire un SMS):
  *     qui NON ci sono retry automatici.
  * Il token non viene mai restituito né scritto nei log.
@@ -76,11 +81,12 @@ if (!is_array($in) || ($in !== [] && array_keys($in) === range(0, count($in) - 1
 
 // --- 4. Configurazione -----------------------------------------------------
 $env_file = load_env($SITE_DIR . '/.env');
-$API_BASE = rtrim(get_env_var('DBC2_API_BASE', $env_file), '/');
-$TOKEN = get_env_var('DBC2_TOKEN', $env_file);
+// Istanza DBC2: default, oppure quella indicata da DBC2_ISTANZA nel .env (es. VS).
+list($API_BASE, $TOKEN, $ISTANZA) = dbc2_api_config($env_file);
 $IP_HEADER = get_env_var('DBC2_IP_HEADER', $env_file);
 if ($API_BASE === '' || $TOKEN === '') {
-    error_log('lead_proxy: DBC2_API_BASE o DBC2_TOKEN non impostati per ' . $SITE_DIR);
+    error_log('lead_proxy: URL base o token dell\'istanza ' . ($ISTANZA !== '' ? $ISTANZA : 'DBC2 (default)')
+        . ' non impostati per ' . $SITE_DIR);
     lead_proxy_fail(500, 'Servizio temporaneamente non disponibile.');
 }
 
@@ -127,24 +133,15 @@ if ($landingUrl === '' && isset($in['landing_page_url']) && is_string($in['landi
 }
 
 $userAgent = isset($_SERVER['HTTP_USER_AGENT']) ? substr((string) $_SERVER['HTTP_USER_AGENT'], 0, 1000) : null;
-$email = isset($in['email']) && is_string($in['email']) ? trim($in['email']) : '';
-
-$payload = [
-    'nome_cognome' => isset($in['nome_cognome']) ? trim((string) $in['nome_cognome']) : '',
-    // Solo cifre; ammesso il "+" iniziale del prefisso +39.
-    'telefono' => preg_replace('/(?!^\+)[^\d]/', '', trim((string) ($in['telefono'] ?? ''))),
-    'email' => $email !== '' ? $email : null,
+// Campi del form: storici (nome_cognome, telefono, email, consensi, offerta_id)
+// + campi configurabili per landing (dbc2_lead_extra_fields). Quali sono attivi e
+// obbligatori lo decide la landing (campi_form): l'API ignora quelli non attivi e
+// risponde 422 se ne manca uno obbligatorio. Vedi dbc2_lead_build_payload().
+$payload = dbc2_lead_build_payload($in, [
     'landing_page_url' => $landingUrl,
-    // Consensi: valori reali scelti dal visitatore (0=ricontatto, 1=privacy, 2=marketing).
-    'consenso_0' => !empty($in['consenso_0']),
-    'consenso_1' => !empty($in['consenso_1']),
-    'consenso_2' => !empty($in['consenso_2']),
     'ip' => $ip,
     'user_agent' => $userAgent,
-];
-if (isset($in['offerta_id']) && $in['offerta_id'] !== null && $in['offerta_id'] !== '') {
-    $payload['offerta_id'] = (int) $in['offerta_id'];
-}
+]);
 
 // --- 6. Inoltro (nessun retry: un 201 già ricevuto non va mai ripetuto) ----
 list($status, $body, $retryAfter) = dbc2_api_post(

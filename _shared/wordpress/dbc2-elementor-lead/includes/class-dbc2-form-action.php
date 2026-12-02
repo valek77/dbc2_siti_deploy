@@ -105,7 +105,13 @@ class DBC2_Lead_Form_Action extends Action_Base
         };
 
         // Campi obbligatori del form mappati su ID inesistenti: errore di configurazione.
+        // Il nome può arrivare in alternativa da due campi con ID "nome" e "cognome"
+        // (landing configurate con nome/cognome al posto di nome_cognome).
+        $hasNomeCognomeSplit = isset($fields['nome']) || isset($fields['cognome']);
         foreach (['dbc2_field_nome', 'dbc2_field_telefono'] as $key) {
+            if ($key === 'dbc2_field_nome' && $hasNomeCognomeSplit && ($map($key) === '' || !isset($fields[$map($key)]))) {
+                continue;
+            }
             if ($map($key) === '' || !isset($fields[$map($key)])) {
                 $ajax_handler->add_admin_error_message('DBC2: il campo "' . $map($key) . '" indicato in "'
                     . $this->field_controls()[$key][0] . '" non esiste nel form.');
@@ -144,10 +150,32 @@ class DBC2_Lead_Form_Action extends Action_Base
         }
 
         $email = $value($map('dbc2_field_email'));
-        $payload = [
-            'nome_cognome' => $value($map('dbc2_field_nome')),
+        $nomeCognome = $value($map('dbc2_field_nome'));
+        $payload = [];
+        // nome_cognome vuoto ma nome/cognome presenti: l'API compone il nome completo.
+        if ($nomeCognome !== '' || !$hasNomeCognomeSplit) {
+            $payload['nome_cognome'] = $nomeCognome;
+        }
+        $payload += [
             'telefono' => DBC2_Lead_Client::normalize_phone($value($map('dbc2_field_telefono'))),
             'email' => $email !== '' ? $email : null,
+        ];
+        // Campi configurabili per landing (landing_page.campi_form): si leggono dal
+        // campo del form con ID uguale alla chiave API (es. "partita_iva"). Vuoti =
+        // non inviati; quelli non attivi sulla landing l'API li ignora.
+        // Escludo gli ID già mappati nella sezione DBC2 Lead (es. un campo "nome" usato
+        // come nome completo resta nome_cognome e non viene inviato anche come "nome").
+        $mappedIds = array_filter(array_map($map, array_keys($this->field_controls())));
+        foreach (DBC2_Lead_Client::extra_fields() as $key) {
+            if (in_array($key, $mappedIds, true)) {
+                continue;
+            }
+            $v = $value($key);
+            if ($v !== '') {
+                $payload[$key] = $v;
+            }
+        }
+        $payload += [
             'landing_page_url' => DBC2_Lead_Client::landing_url($landing),
             'consenso_0' => $consents[0],
             'consenso_1' => $consents[1],
@@ -211,6 +239,16 @@ class DBC2_Lead_Form_Action extends Action_Base
             }
             if (isset($errors['nome_cognome'])) {
                 return $fieldError('dbc2_field_nome', 'Inserisci nome e cognome.');
+            }
+            // Campi configurabili per landing: il campo del form ha ID = chiave API;
+            // mostro il messaggio dell'API (es. "Il campo Partita IVA non è una partita IVA valida.").
+            foreach ($errors as $key => $msgs) {
+                $msg = is_array($msgs) ? (string) reset($msgs) : (string) $msgs;
+                if ($msg === '' || !in_array($key, DBC2_Lead_Client::extra_fields(), true)) {
+                    continue;
+                }
+                $ajax_handler->add_error($key, $msg);
+                return $msg;
             }
             return 'Non è stato possibile completare la richiesta. Controlla i dati inseriti.';
         }

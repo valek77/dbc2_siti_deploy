@@ -143,6 +143,10 @@ virgolette di troppo (`clean_env_value()`). Quindi metti il **token segreto** in
 > Sanctum hanno forma `<id>|<random>`: **senza** virgolette il `|` tronca il valore →
 > API `401 Unauthenticated`.
 
+> **Sito su un'altra istanza DBC2 (es. VS)?** Nel `.env` del sito aggiungi `DBC2_ISTANZA=VS`
+> e nel pool `env[DBC2_API_BASE_VS]` / `env[DBC2_TOKEN_VS]`. Il `LANDING_PAGE_ID` va preso
+> **da quell'istanza**. Dettagli in `_shared/LEGGIMI.md`, "Siti su un'altra istanza DBC2".
+
 Diagnosi rapida del `401`: con `DEBUG_MODE = true` in `_shared/config.php` i log mostrano
 la fonte di ogni variabile e l'`HTTP Code`, oltre a **quale API** viene usata. Per
 verificare il token in isolamento:
