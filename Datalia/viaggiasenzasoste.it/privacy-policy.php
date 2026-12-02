@@ -5,7 +5,7 @@ $pageTitle = 'Privacy Policy';
 // Testo derivato dall'informativa di Again/again-srl.it, adattato al telepedaggio.
 // Dati del Titolare dall'API (istanza VS, blocco "company"): valori già puliti per
 // l'HTML; ogni riga compare solo se il campo è compilato in DBC2.
-$nomeSito = 'Viaggio Senza Soste';
+$nomeSito = 'Viaggia Senza Soste';
 $servizio = 'le richieste di informazioni sulle guide e sui servizi di telepedaggio';
 $titolare = $COMPANY['company_name'] !== '' ? $COMPANY['company_name'] : 'il gestore di ' . $nomeSito;
 $emailPrivacy = $COMPANY['email_supporto'];

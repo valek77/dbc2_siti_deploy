@@ -4,7 +4,7 @@ require __DIR__ . '/_config.php';
 $ragioneSociale = $siteCompany['company_name'];
 $emailContatto = $siteCompany['email_supporto'] ?: $siteCompany['pec'];
 $pageTitle = 'Condizioni di utilizzo';
-$pageDescription = 'Condizioni di utilizzo del sito Viaggio Senza Soste.';
+$pageDescription = 'Condizioni di utilizzo del sito Viaggia Senza Soste.';
 
 include __DIR__ . '/header.php';
 ?>
@@ -12,10 +12,10 @@ include __DIR__ . '/header.php';
   <main class="legal-content">
     <h1>Condizioni di utilizzo</h1>
     <h2>Premessa</h2>
-    <p>Le presenti condizioni disciplinano l’uso del sito Viaggio Senza Soste<?php if ($ragioneSociale !== '') { ?>, gestito da <strong><?= $ragioneSociale ?></strong><?php } ?>.</p>
+    <p>Le presenti condizioni disciplinano l’uso del sito Viaggia Senza Soste<?php if ($ragioneSociale !== '') { ?>, gestito da <strong><?= $ragioneSociale ?></strong><?php } ?>.</p>
 
     <h2>Oggetto del sito</h2>
-    <p>Viaggio Senza Soste pubblica guide informative su viabilità, pedaggi e parcheggi. Il modulo permette di chiedere un ricontatto per informazioni sulle guide.</p>
+    <p>Viaggia Senza Soste pubblica guide informative su viabilità, pedaggi e parcheggi. Il modulo permette di chiedere un ricontatto per informazioni sulle guide.</p>
 
     <h2>Diritti e doveri dell’utente</h2>
     <p>L’utente si impegna a utilizzare il Sito in modo lecito, corretto e conforme alle presenti Condizioni Generali. In particolare, si impegna a non utilizzare il Sito per finalità illecite o fraudolente.</p>
