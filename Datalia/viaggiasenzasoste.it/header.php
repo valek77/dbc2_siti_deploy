@@ -1,5 +1,5 @@
 <?php
-$brandName = 'Viaggio Senza Soste';
+$brandName = 'Viaggia Senza Soste';
 ?>
 <!doctype html>
 <html lang="it">

@@ -20,12 +20,12 @@ include __DIR__ . '/header.php';
 
     <p>Gentile Utente,</p>
     <p>La informiamo che, ai sensi dell’art. 16 del TFUE e dell’art. 8 della Carta dei diritti fondamentali dell’Unione Europea, ogni persona ha diritto alla protezione dei dati di carattere personale che la riguardano, a prescindere dalla nazionalità o residenza. I dati devono essere trattati secondo i principi di liceità, correttezza, trasparenza e minimizzazione, per finalità determinate e sulla base di un fondamento giuridico previsto dalla normativa vigente.</p>
-    <p>Questa informativa descrive il trattamento dei dati raccolti da Viaggio Senza Soste per gestire le richieste di ricontatto relative alle guide.</p>
+    <p>Questa informativa descrive il trattamento dei dati raccolti da Viaggia Senza Soste per gestire le richieste di ricontatto relative alle guide.</p>
 
     <h2>TITOLARE DEL TRATTAMENTO</h2>
     <span class="section-subhead">Art. 13, par.1, lett. a</span>
     <p>Conformemente a quanto previsto dal Regolamento UE 2016/679, il Titolare del trattamento è individuato nel soggetto giuridico che gestisce il sito web o la piattaforma digitale attraverso la quale vengono raccolti i dati personali (di seguito, il “Titolare”).</p>
-    <p>Il Titolare del trattamento è <?php if ($siteCompany['company_name'] !== '') { ?><strong><?= $siteCompany['company_name'] ?></strong><?php } else { ?>il gestore di Viaggio Senza Soste<?php } ?><?php if ($siteCompany['sede_legale'] !== '') { ?>, con sede legale in <strong><?= $siteCompany['sede_legale'] ?></strong><?php } ?><?php if ($siteCompany['p_iva'] !== '') { ?>, Codice Fiscale e Partita IVA <strong><?= $siteCompany['p_iva'] ?></strong><?php } ?><?php if ($contattoTitolare) { ?>, contattabile all’indirizzo e-mail/PEC <strong><?= $contattoTitolare ?></strong><?php } ?>.</p>
+    <p>Il Titolare del trattamento è <?php if ($siteCompany['company_name'] !== '') { ?><strong><?= $siteCompany['company_name'] ?></strong><?php } else { ?>il gestore di Viaggia Senza Soste<?php } ?><?php if ($siteCompany['sede_legale'] !== '') { ?>, con sede legale in <strong><?= $siteCompany['sede_legale'] ?></strong><?php } ?><?php if ($siteCompany['p_iva'] !== '') { ?>, Codice Fiscale e Partita IVA <strong><?= $siteCompany['p_iva'] ?></strong><?php } ?><?php if ($contattoTitolare) { ?>, contattabile all’indirizzo e-mail/PEC <strong><?= $contattoTitolare ?></strong><?php } ?>.</p>
     <p>Il Titolare tratta i dati per rispondere alle richieste di ricontatto relative alle guide.</p>
     <p>I dati personali saranno trattati secondo i principi di liceità, correttezza, trasparenza, sicurezza e riservatezza. Il trattamento potrà avvenire con strumenti manuali e automatizzati, nel rispetto delle disposizioni di cui all’art. 32 del GDPR e delle misure di sicurezza tecniche e organizzative adeguate.</p>
 
