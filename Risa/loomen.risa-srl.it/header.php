@@ -36,6 +36,7 @@ $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
 <?php if (!empty($pageDescription)) { ?>
   <meta name="description" content="<?= e($pageDescription) ?>">
 <?php } ?>
+  <link rel="icon" type="image/png" sizes="64x64" href="loomen-favicon.png">
   <link rel="stylesheet" href="style.css">
 <?php if (!empty($pageHead)) {
     echo $pageHead;

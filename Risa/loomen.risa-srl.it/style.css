@@ -2188,6 +2188,7 @@ main .brand-hero h1 {
 }
 
 main .brand-hero p { max-width: 550px; }
+.contact-page .brand-hero p { margin-inline: auto; text-align: center; }
 
 main .brand-hero .brand-hero-cta {
   margin-top: 24px;
@@ -2214,7 +2215,21 @@ main .brand-hero .brand-hero-cta:hover { background: var(--primary-xlight); }
   border-top: 1px solid var(--line);
 }
 
-.offers-explained { background: var(--bg-soft); }
+.offers-explained {
+  background: var(--bg-soft);
+  text-align: center;
+}
+.offers-explained .glossary-grid {
+  max-width: 1000px;
+  margin-inline: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 720px) {
+  .offers-explained .glossary-grid {
+    max-width: 440px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .offers-explained .section-head { margin-bottom: 32px; }
 .offers-explained .section-sub { max-width: 610px; margin-inline: auto; }
 .offers-explained .glossary-card {
@@ -2224,6 +2239,6 @@ main .brand-hero .brand-hero-cta:hover { background: var(--primary-xlight); }
 .offers-explained .glossary-card:hover { background: #fff; }
 .offers-explained .glossary-card h4 { color: var(--primary); }
 .offers-explained .glossary-card p { color: var(--muted); }
-.offers-explained .glossary-card .ico { color: var(--primary); background: var(--primary-xlight); }
+.offers-explained .glossary-card .ico { margin-inline: auto; color: var(--primary); background: var(--primary-xlight); }
 
 .offers-contact { text-align: center; }
