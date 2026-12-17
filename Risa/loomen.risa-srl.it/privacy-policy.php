@@ -68,177 +68,86 @@ $pageHead = <<<'CSS'
   </style>
 CSS;
 
-// Loomen è il titolare del trattamento e il venditore delle offerte della landing.
+// Dati del titolare (Loomen) dall'API: blocco operatore_energetico.
 $titolareNome = $brandName;
 $titolareSede = $OPERATORE['indirizzo'];
 $titolarePiva = $OPERATORE['partita_iva'];
 $titolarePec = $OPERATORE['pec'];
-$capitaleSociale = $OPERATORE['capitale_sociale'];
-$titolareRea = $OPERATORE['numero_rea'];
-$emailDpo = $OPERATORE['email_dpo'];
+// Contatto privacy/DPO; se l'API non lo fornisce si usa la PEC del titolare.
+$emailPrivacy = $OPERATORE['email_dpo'] ?: $titolarePec;
 
 include __DIR__ . '/header.php';
 ?>
 
   <main class="legal-content">
-    <h1>INFORMATIVA PRIVACY</h1>
-    <em>Informativa ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679</em>
+    <h1>INFORMATIVA SULLA PROTEZIONE DEI DATI PERSONALI</h1>
+    <em>ai sensi dell’art. 13 del Regolamento (UE) 2016/679</em>
+    <em>Ultimo aggiornamento: 17/12/2026</em>
     <div class="separator">***</div>
 
-    <p>I dati personali inseriti nel presente form saranno trattati da <strong><?= $titolareNome ?></strong>, in qualità di Titolare del trattamento, per gestire la richiesta di informazioni e ricontatto dell’utente e per fornire consulenza commerciale relativa a offerte luce e gas, anche riferibili a <?= $titolareNome ?>.</p>
-    <p>Il trattamento avverrà nel rispetto del Regolamento (UE) 2016/679 (“GDPR”) e della normativa applicabile in materia di protezione dei dati personali, tutela del consumatore, telemarketing, teleselling e Registro Pubblico delle Opposizioni.</p>
-    <p>I dati richiesti sono necessari per poter gestire la richiesta di ricontatto. Il mancato conferimento dei dati obbligatori non consentirà l’invio della richiesta.</p>
-    <p>La richiesta di ricontatto entro 7 giorni è rivolta a <?= $titolareNome ?> per ricevere assistenza e informazioni sul servizio offerto, nei limiti della richiesta formulata dall’utente.</p>
-    <p>Se l’utente chiede di procedere con un’offerta, <?= $titolareNome ?> può trattare i dati necessari per valutare la richiesta e predisporre la proposta commerciale.</p>
-    <p>Il consenso all’invio di ulteriori comunicazioni commerciali su prodotti e servizi di <?= $titolareNome ?> tramite telefono, e-mail, SMS o WhatsApp è facoltativo, separato e revocabile in qualsiasi momento.</p>
-    <p>L’utente potrà esercitare i diritti previsti dagli artt. 15-22 GDPR, nonché revocare il consenso o opporsi a ulteriori contatti commerciali, scrivendo a <?= $titolareNome ?><?php if ($emailDpo !== ''): ?> oppure al DPO/RPD all’indirizzo: <a href="mailto:<?= $emailDpo ?>"><?= $emailDpo ?></a><?php endif; ?>.</p>
+    <h2>1. Perché queste informazioni.</h2>
+    <p>Con la presente informativa, resa in ottemperanza all’art. 13 del Regolamento Europeo n. 679/2016 - GDPR (di seguito, “Regolamento” o “GDPR”), <?= $titolareNome ?> Le fornisce dettagliate informazioni riguardo al trattamento dei Suoi dati personali, affinché conosca quali dati raccogliamo su di Lei, le ragioni per cui usiamo e condividiamo tali dati, quanto a lungo li conserviamo, quali sono i Suoi diritti e come può esercitarli.</p>
 
-    <h2>1. Titolare del trattamento</h2>
-    <p>Il Titolare del trattamento è:</p>
-    <p>
-      <strong><?= $titolareNome ?></strong><br>
-<?php if ($titolareSede !== ''): ?>      Sede legale: <?= $titolareSede ?><br><?php endif; ?>
-<?php if ($titolarePiva !== ''): ?>      P.IVA: <?= $titolarePiva ?><br><?php endif; ?>
-<?php if ($titolareRea !== ''): ?>      REA: <?= $titolareRea ?><br><?php endif; ?>
-<?php if ($capitaleSociale !== ''): ?>      Capitale sociale: <?= $capitaleSociale ?><br><?php endif; ?>
-<?php if ($titolarePec !== ''): ?>      PEC: <a href="mailto:<?= $titolarePec ?>"><?= $titolarePec ?></a><?php endif; ?>
-    </p>
+    <h2>2. Il Titolare del trattamento.</h2>
+    <p>Il Titolare del trattamento è <?= $titolareNome ?> (di seguito, anche “Titolare” o “Loomen S.p.a.”)<?php if ($titolareSede !== ''): ?>, con sede legale in <?= $titolareSede ?><?php endif; ?><?php if ($titolarePiva !== ''): ?> – Codice Fiscale e Partita Iva <?= $titolarePiva ?><?php endif; ?>, nella persona del legale rappresentante pro tempore domiciliato per la carica presso la sede legale<?php if ($titolarePec !== ''): ?> – indirizzo PEC <a href="mailto:<?= $titolarePec ?>"><?= $titolarePec ?></a><?php endif; ?> – punto di contatto per la privacy: <a href="mailto:<?= $emailPrivacy ?>"><?= $emailPrivacy ?></a>.</p>
 
-    <h2>2. Responsabile della Protezione dei Dati / DPO</h2>
-<?php if ($emailDpo !== ''): ?>
-    <p><?= $titolareNome ?> ha nominato un Responsabile della Protezione dei Dati / Data Protection Officer.</p>
-    <p>
-      DPO / RPD<br>
-      E-mail: <a href="mailto:<?= $emailDpo ?>"><?= $emailDpo ?></a>
-    </p>
-    <p>Il DPO può essere contattato per questioni relative al trattamento dei dati personali e per l’esercizio dei diritti degli interessati.</p>
-<?php else: ?>
-    <p>Per le richieste sul trattamento dei dati raccolti tramite il form, si possono usare i recapiti del Titolare indicati al punto 1.</p>
-<?php endif; ?>
+    <h2>3. Il Responsabile della protezione dei Dati Personali.</h2>
+    <p>Il Titolare ha nominato un Responsabile per la protezione dei dati personali (DPO) per vigilare sul corretto trattamento dei Suoi dati. Per qualsiasi richiesta di informazioni sul trattamento dei Suoi dati personali o per esercitare i Suoi diritti di seguito elencati, potrà rivolgersi al DPO scrivendo a: <a href="mailto:<?= $emailPrivacy ?>"><?= $emailPrivacy ?></a>.</p>
 
-    <h2>3. Dati personali trattati</h2>
-    <p>A seconda dell’utilizzo del sito e dei servizi richiesti, potranno essere trattati i seguenti dati personali:</p>
+    <h2>4. Quali Suoi dati personali trattiamo.</h2>
+    <p>Nei limiti delle finalità e delle modalità descritte nella presente Informativa, il Titolare potrebbe trattare le seguenti categorie di dati personali da Lei forniti (di seguito “Dati Personali” o “Dati”):</p>
     <ul>
-      <li>dati identificativi, come nome e cognome;</li>
-      <li>dati di contatto, come numero di telefono, indirizzo e-mail, indirizzo di residenza o domicilio;</li>
-      <li>dati relativi alla richiesta formulata dall’utente;</li>
-      <li>dati relativi alla fornitura luce e gas, ove comunicati dall’utente, come tipologia di utenza, consumi, POD, PDR, fornitore attuale, condizioni economiche e dati presenti in bolletta;</li>
-      <li>dati necessari alla valutazione di un’offerta o alla predisposizione di una proposta commerciale;</li>
-      <li>dati relativi ai consensi prestati, inclusi data, ora, fonte, URL, versione dell’informativa e log tecnici;</li>
-      <li>dati di navigazione, come indirizzo IP, informazioni sul browser, dispositivo utilizzato, log di accesso e dati tecnici necessari al funzionamento del sito;</li>
-      <li>eventuali comunicazioni trasmesse tramite form, e-mail, telefono, SMS, WhatsApp o altri canali di contatto.</li>
-    </ul>
-    <p>L’utente è invitato a non inviare dati non necessari rispetto alla richiesta formulata.</p>
-
-    <h2>4. Finalità del trattamento e basi giuridiche</h2>
-    <p>I dati personali potranno essere trattati per le seguenti finalità.</p>
-
-    <span class="section-subhead">a) Gestione della richiesta dell’utente</span>
-    <p>I dati forniti tramite form, telefono, e-mail, WhatsApp o altri canali sono trattati per rispondere alla richiesta dell’utente, fornire informazioni, svolgere una prima consulenza commerciale e ricontattare l’utente in relazione alla richiesta formulata.</p>
-    <p><em>Base giuridica:</em> esecuzione di misure precontrattuali richieste dall’interessato e/o consenso dell’interessato, a seconda della specifica richiesta formulata.</p>
-
-    <span class="section-subhead">b) Ricontatto telefonico per offerte luce e gas</span>
-    <p>I dati di contatto possono essere utilizzati per ricontattare l’utente in relazione alla richiesta di informazioni o alla manifestazione di interesse relativa a offerte luce e gas.</p>
-    <p>Il ricontatto telefonico viene effettuato solo nei casi consentiti dalla normativa vigente, ad esempio a seguito di richiesta dell’utente, manifestazione di interesse o consenso specifico documentabile.</p>
-    <p><em>Base giuridica:</em> richiesta dell’interessato e/o consenso specifico dell’interessato.</p>
-
-    <span class="section-subhead">c) Valutazione di offerte luce e gas</span>
-    <p>I dati forniti dall’utente, inclusi eventuali dati presenti in bolletta, possono essere utilizzati per valutare offerte luce e gas coerenti con il profilo di consumo o con la richiesta dell’utente.</p>
-    <p><em>Base giuridica:</em> esecuzione di misure precontrattuali richieste dall’interessato e/o consenso dell’interessato.</p>
-
-    <span class="section-subhead">d) Predisposizione della proposta contrattuale</span>
-    <p>Quando l’utente chiede di procedere con un’offerta, <?= $titolareNome ?> tratta i dati necessari a predisporre la proposta e a gestire la richiesta di sottoscrizione.</p>
-    <p><em>Base giuridica:</em> esecuzione di misure precontrattuali richieste dall’interessato.</p>
-
-    <span class="section-subhead">e) Invio di comunicazioni tramite telefono, e-mail, SMS o WhatsApp</span>
-    <p>Previo consenso, i dati potranno essere utilizzati per inviare comunicazioni commerciali o informative tramite telefono, e-mail, SMS, WhatsApp o altri strumenti elettronici.</p>
-    <p><em>Base giuridica:</em> consenso dell’interessato.</p>
-    <p>L’utente può revocare il consenso in qualsiasi momento, senza pregiudicare la liceità del trattamento effettuato prima della revoca.</p>
-
-    <span class="section-subhead">f) Gestione delle opposizioni e delle richieste di non ricontatto</span>
-    <p>I dati minimi necessari potranno essere trattati per registrare la volontà dell’utente di non ricevere ulteriori contatti commerciali, per aggiornare eventuali liste interne di esclusione e per evitare ricontatti non desiderati.</p>
-    <p><em>Base giuridica:</em> obbligo di legge e legittimo interesse del Titolare alla corretta gestione delle opposizioni.</p>
-
-    <span class="section-subhead">g) Adempimenti normativi e tutela dei diritti</span>
-    <p>I dati potranno essere trattati per adempiere a obblighi di legge, rispondere a richieste delle Autorità competenti, svolgere controlli interni, gestire reclami, contestazioni o eventuali esigenze di accertamento, esercizio o difesa di un diritto.</p>
-    <p><em>Base giuridica:</em> obbligo di legge e legittimo interesse del Titolare alla tutela dei propri diritti.</p>
-
-    <h2>5. Natura del conferimento dei dati</h2>
-    <p>Il conferimento dei dati richiesti tramite form o altri canali di contatto è facoltativo, ma in mancanza dei dati necessari potrebbe non essere possibile gestire la richiesta, fornire la consulenza richiesta o procedere alla valutazione dell’offerta.</p>
-    <p>Il consenso per comunicazioni commerciali ulteriori è facoltativo e può essere revocato in qualsiasi momento.</p>
-
-    <h2>6. Modalità di raccolta dei dati</h2>
-    <p>I dati possono essere raccolti:</p>
-    <ul>
-      <li>direttamente dall’utente, tramite compilazione del form presente sul sito;</li>
-      <li>tramite contatto telefonico, e-mail, SMS, WhatsApp o altri canali di comunicazione;</li>
-      <li>attraverso eventuali documenti trasmessi dall’utente, come bollette o dati relativi alla fornitura;</li>
-      <li>tramite strumenti tecnici di navigazione e cookie, secondo quanto indicato nella Cookie Policy;</li>
-      <li>tramite registrazione dei consensi, delle richieste di ricontatto e delle opposizioni manifestate dall’utente.</li>
+      <li>dati identificativi (es. nome);</li>
+      <li>dati di contatto (es. numeri di telefono, indirizzo e-mail);</li>
+      <li>altri dati da Lei spontaneamente forniti (es. numero di persone che vivono nella stessa casa, costo della bolletta, valutazione sul costo della bolletta).</li>
     </ul>
 
-    <h2>7. Modalità del trattamento e misure di sicurezza</h2>
-    <p>Il trattamento dei dati avviene con strumenti informatici e telematici, nel rispetto dei principi di liceità, correttezza, trasparenza, minimizzazione, esattezza, limitazione della conservazione, integrità e riservatezza.</p>
-    <p><?= $titolareNome ?> adotta misure tecniche e organizzative adeguate a proteggere i dati personali da accessi non autorizzati, perdita, distruzione, diffusione indebita o trattamenti non consentiti.</p>
-    <p>I dati sono trattati da personale autorizzato e istruito, nei limiti delle mansioni assegnate.</p>
+    <h2>5. Per quali finalità e su quali basi giuridiche trattiamo i Suoi dati personali.</h2>
+    <p>Il Titolare tratterà i Dati Personali per le seguenti finalità:</p>
 
-    <h2>8. Destinatari dei dati</h2>
-    <p>I dati personali potranno essere comunicati o resi accessibili, nei limiti necessari, a:</p>
+    <span class="section-subhead">a) Per il ricontatto da parte di un Operatore</span>
+    <p>Il Titolare tratterà i Dati Personali per dar seguito alla Sua richiesta di contatto telefonico e di informazioni precontrattuali, da parte di un Operatore del Partner Commerciale della Società Risa-Contact srl, P.IVA: 09408801216, con sede legale in Via Toscanini 13, 80017 Melito di Napoli (NA), nominato Responsabile del Trattamento dei dati personali ex. Art. 28 del Regolamento Europeo n. 679/2016 GDPR. Tale finalità sarà perseguita entro 7 giorni dalla raccolta della richiesta di contatto.</p>
+    <p>Questa attività di trattamento è basata sulla necessità di dare esecuzione al contratto di cui l’interessato è parte o a misure precontrattuali adottate su richiesta dello stesso (art. 6, par. 1, lett. b) GDPR).</p>
+
+    <span class="section-subhead">b) Per svolgere attività di marketing</span>
+    <p>Previo Suo espresso, libero e specifico consenso, il Titolare tratterà i Suoi Dati Personali per lo svolgimento di attività di marketing relative a prodotti e servizi del Titolare, anche successivamente al ricontatto effettuato entro 7 giorni. Tali attività potranno comprendere l’invio di comunicazioni promozionali e commerciali tramite posta elettronica (e-mail). Questa attività di trattamento è basata sul Suo consenso (art. 6, par. 1, lett. a) del Regolamento). Si ricorda che resta ferma la possibilità di revocare il consenso al trattamento in ogni momento con comunicazione al Titolare o al DPO ai recapiti sopra indicati o mediante procedura informatizzata di “opt-out”.</p>
+
+    <h2>6. Natura del conferimento e conseguenze in caso di mancato conferimento.</h2>
+    <p>Il conferimento dei dati contrassegnati nel form con un asterisco è necessario per consentire al Titolare di ricontattarla; in caso di mancato conferimento non ci sarà possibile dare seguito alla Sua richiesta.</p>
+    <p>Il conferimento dei dati indicati nel form privi di asterisco è facoltativo. Il loro mancato conferimento non pregiudica la possibilità di dar seguito alla Sua richiesta di ricontatto, ma non consente al Titolare di effettuare un contatto personalizzato.</p>
+
+    <h2>7. Come sono trattati i Suoi dati personali.</h2>
+    <p>Il trattamento dei Dati Personali verrà effettuato sia mediante supporti cartacei, sia attraverso l'ausilio di mezzi informatici, unicamente con operazioni, nonché con logiche e mediante forme di organizzazione dei dati, strettamente indispensabili in rapporto alle finalità indicate e, comunque, in modo da garantire la sicurezza e la riservatezza. I Suoi Dati non saranno trattati con processi che comportano decisioni automatizzate.</p>
+
+    <h2>8. Con chi condividiamo i Suoi dati personali.</h2>
+    <p>Per le finalità di cui sopra, i Suoi Dati potranno essere comunicati e conosciuti da dipendenti autorizzati al trattamento e/o da società, professionisti, di cui il Titolare si avvale ai fini della esecuzione di specifici servizi, come ad esempio i fornitori di servizi IT, consulenti professionali, altri partner commerciali. Inoltre, ove necessario, i Suoi Dati potranno essere comunicati a soggetti, o categorie di soggetti, che tratteranno i Suoi Dati in qualità di Titolari autonomi del trattamento, come le Autorità e/o soggetti a cui sia riconosciuta la facoltà di accedere a tali Dati da norma di legge o di normativa secondaria o dell’Unione. L’elenco dei Responsabili del trattamento può essere richiesto scrivendo al seguente indirizzo <a href="mailto:<?= $emailPrivacy ?>"><?= $emailPrivacy ?></a>.</p>
+
+    <h2>9. Trasferimento dei dati personali a paesi extra UE.</h2>
+    <p>Nel caso in cui i Dati Personali siano trasferiti fuori dallo Spazio Economico Europeo, il trasferimento verrà garantito mediante il ricorso a clausole contrattuali standard adottate dalla Commissione europea con la decisione 2021/914 ed eventuali successive modifiche, oppure sulla base di una decisione di adeguatezza della Commissione o di ogni altro strumento idoneo di cui al Capo V del Regolamento. Potrà ottenere informazioni sul luogo in cui i Dati sono stati trasferiti e copia di tali Dati scrivendo a <a href="mailto:<?= $emailPrivacy ?>"><?= $emailPrivacy ?></a>.</p>
+
+    <h2>10. Quanto a lungo conserviamo i Suoi dati personali.</h2>
+    <p>I Suoi Dati saranno trattati solo per il tempo necessario per le finalità sopra menzionate, come segue:</p>
     <ul>
-      <li>personale autorizzato di <?= $titolareNome ?>;</li>
-      <li>fornitori di servizi informatici, hosting, manutenzione sito, CRM, piattaforme di gestione contatti, servizi telefonici, SMS, e-mail, WhatsApp o altri strumenti di comunicazione;</li>
-      <li>consulenti e professionisti che supportano il Titolare in adempimenti legali, fiscali, amministrativi, tecnici o privacy;</li>
-      <li>soggetti pubblici, Autorità o organismi di controllo, nei casi previsti dalla legge;</li>
-      <li>eventuali altri soggetti nominati Responsabili del trattamento ai sensi dell’art. 28 GDPR.</li>
+      <li>i Dati saranno trattati per dare seguito alla Sua richiesta di ricontatto da parte di un Operatore del Partner Commerciale della Società Risa-Contact srl, P.IVA: 09408801216, con sede legale in Via Toscanini 13, 80017 Melito di Napoli (NA), nominato Responsabile del Trattamento dei dati personali ex. Art. 28 del Regolamento Europeo n. 679/2016 GDPR fino al momento del ricontatto, e comunque non oltre i 7 giorni dal momento della richiesta, a seguito del quale il Titolare, salvo Sua volontà contraria, provvederà alla loro cancellazione;</li>
+      <li>i Dati saranno trattati per svolgere attività di marketing fino alla revoca del Suo consenso e, comunque, non oltre 24 mesi dall’acquisizione dello stesso; in seguito a tale revoca il Titolare cesserà il trattamento in questione e non conserverà ulteriormente i Dati acquisiti esclusivamente per tale finalità; in assenza di revoca, a seguito della cessazione del rapporto contrattuale, il Titolare provvederà a ricordarLe periodicamente quali sono i consensi da Lei prestati e la Sua facoltà di revocarli in ogni momento.</li>
     </ul>
 
-    <h2>9. Trasferimento dei dati fuori dallo Spazio Economico Europeo</h2>
-    <p>I dati personali sono trattati preferibilmente all’interno dell’Unione Europea o dello Spazio Economico Europeo.</p>
-    <p>Qualora, per l’utilizzo di specifici fornitori o strumenti digitali, si rendesse necessario trasferire dati personali verso Paesi extra SEE, il trasferimento avverrà solo in presenza delle garanzie previste dal GDPR, quali decisioni di adeguatezza della Commissione Europea, Clausole Contrattuali Standard o altre garanzie idonee.</p>
-
-    <h2>10. Tempi di conservazione</h2>
-    <p>I dati personali sono conservati per il tempo strettamente necessario al perseguimento delle finalità per cui sono stati raccolti.</p>
-    <p>In particolare:</p>
+    <h2>11. Quali sono i Suoi diritti e come può esercitarli.</h2>
+    <p>In ogni momento, alla luce dei diritti di cui agli articoli 15 e ss. del Regolamento, potrà chiedere e ottenere:</p>
     <ul>
-      <li>dati raccolti tramite form o richiesta di contatto: fino a 6 mesi dall’ultimo contatto utile, salvo prosecuzione della trattativa, richiesta dell’utente o diversa necessità documentata;</li>
-      <li>dati relativi a richieste di offerta o valutazioni commerciali non concluse: fino a 6 mesi dall’ultima interazione, salvo obblighi di legge o esigenze di tutela dei diritti;</li>
-      <li>dati e documentazione relativi a consensi, richieste di ricontatto, prove della fonte del contatto e log di acquisizione: per il tempo necessario a dimostrare la liceità del contatto e, di norma, non oltre 24 mesi, salvo contestazioni o obblighi ulteriori;</li>
-      <li>dati relativi a richieste di opposizione o liste interne di esclusione: per il tempo necessario a garantire il rispetto della volontà dell’interessato e prevenire ulteriori contatti indesiderati;</li>
-      <li>dati trattati per obblighi di legge o tutela dei diritti: per i termini previsti dalla normativa applicabile o per il tempo necessario alla gestione di eventuali contestazioni.</li>
+      <li>Informazioni circa l’esistenza di Suoi Dati Personali nella nostra disponibilità, nonché avere copia degli stessi (Diritto di accesso dell’interessato);</li>
+      <li>La modifica e/o la correzione dei Suoi Dati Personali, se ritiene che siano inesatti o incompleti (Diritto di rettifica);</li>
+      <li>La cancellazione dei Suoi Dati Personali e/o la limitazione del loro trattamento, qualora si tratti di informazioni non necessarie – o non più necessarie – per le finalità di cui sopra, una volta decorso il periodo di conservazione suindicato (Diritto alla cancellazione e Diritto di limitazione di trattamento);</li>
+      <li>La cessazione del trattamento dei Suoi Dati basato su un nostro legittimo interesse (Diritto di opposizione);</li>
+      <li>La ricezione in formato strutturato e il trasferimento ad altro Titolare del trattamento, se i Dati sono oggetto di trattamento con sistemi automatizzati (Diritto alla portabilità dei dati);</li>
+      <li>La revoca in qualsiasi momento del consenso al trattamento dei Dati precedentemente prestato (Diritto di revoca del consenso).</li>
     </ul>
-    <p>Decorso il periodo di conservazione, i dati saranno cancellati, anonimizzati o resi inutilizzabili, salvo obblighi di conservazione ulteriori previsti dalla legge.</p>
+    <p>Per richiedere o visionare l’informativa completa di <?= $titolareNome ?> e per esercitare, per quanto applicabili, i diritti privacy su riportati potrà rivolgersi direttamente al suddetto Partner commerciale inviando un’email all’indirizzo <a href="mailto:risacontactsrl@arubapec.it">risacontactsrl@arubapec.it</a>, nonché consultare il sito <a href="https://www.loomenenergia.it" target="_blank" rel="noopener">https://www.loomenenergia.it</a> o contattare il nostro DPO al seguente indirizzo e-mail: <a href="mailto:<?= $emailPrivacy ?>"><?= $emailPrivacy ?></a>.</p>
+    <p>Per garantire che i Suoi Dati non siano oggetto di violazioni o utilizzi illegittimi da parte di terzi, il Titolare, prima di accogliere una Sua richiesta di esercizio di uno dei diritti indicati, potrebbe chiedere alcune ulteriori informazioni al fine di accertare la Sua identità.</p>
+    <p>Se desidera proporre un reclamo circa le modalità attraverso cui i Suoi Dati sono trattati dal Titolare, ovvero in merito alla gestione di un reclamo da Lei proposto, può presentare un’istanza (reclamo o segnalazione) all’Autorità di controllo competente in Italia, ossia il Garante per la protezione dei dati personali, Piazza Venezia 11, 00187 - Roma, Italia, Telephone +39 06696771, E-mail: <a href="mailto:protocollo@gpdp.it">protocollo@gpdp.it</a>, <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>; o, in alternativa, adire l’Autorità Giudiziaria competente.</p>
 
-    <h2>11. Cookie e strumenti di tracciamento</h2>
-    <p>Il sito usa una voce tecnica nella memoria locale del browser per ricordare la scelta sul banner. Sono esclusi cookie analitici, di profilazione o pubblicitari.</p>
-    <p>La <a href="cookie-policy.php">Cookie Policy</a> descrive lo strumento tecnico e come rimuovere la scelta salvata nel browser.</p>
-
-    <h2>12. Diritti dell’interessato</h2>
-    <p>L’interessato può esercitare, nei casi previsti dal GDPR, i seguenti diritti:</p>
-    <ul>
-      <li>diritto di accesso ai dati personali;</li>
-      <li>diritto di rettifica;</li>
-      <li>diritto di cancellazione;</li>
-      <li>diritto di limitazione del trattamento;</li>
-      <li>diritto di opposizione;</li>
-      <li>diritto alla portabilità dei dati, ove applicabile;</li>
-      <li>diritto di revocare il consenso prestato, senza pregiudicare la liceità del trattamento effettuato prima della revoca.</li>
-    </ul>
-    <p>Le richieste possono essere inviate al Titolare ai recapiti indicati nella presente informativa<?php if ($emailDpo !== ''): ?> oppure al DPO<?php endif; ?>.</p>
-
-    <h2>13. Diritto di opposizione ai contatti commerciali</h2>
-    <p>L’utente può opporsi in qualsiasi momento alla ricezione di ulteriori contatti commerciali.</p>
-    <p>L’opposizione può essere comunicata durante il contatto telefonico oppure mediante i recapiti indicati nella presente informativa.</p>
-    <p>A seguito dell’opposizione, <?= $titolareNome ?> tratterà i dati minimi necessari per registrare la richiesta e prevenire ulteriori ricontatti non desiderati.</p>
-
-    <h2>14. Reclamo all’Autorità di controllo</h2>
-    <p>L’interessato che ritenga che il trattamento dei propri dati personali avvenga in violazione della normativa applicabile ha diritto di proporre reclamo al Garante per la Protezione dei Dati Personali, secondo le <a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/4535524" target="_blank" rel="noopener">modalità per presentare un reclamo</a>.</p>
-
-    <h2>15. Trattamento dei dati per la fornitura</h2>
-    <p>Se l’utente sottoscrive un’offerta, <?= $titolareNome ?> tratta i dati per gestire il contratto, la fornitura e gli adempimenti connessi. Le informazioni sul trattamento dei dati per la fornitura sono rese disponibili nella documentazione del venditore.</p>
-
-    <h2>16. Aggiornamenti della privacy policy</h2>
-    <p>La presente privacy policy potrà essere aggiornata in caso di modifiche normative, tecniche, organizzative o commerciali.</p>
-    <p><em>Ultimo aggiornamento: 09/07/2026</em></p>
+    <h2>12. Modifiche alla presente informativa.</h2>
+    <p>La presente informativa potrà essere oggetto di modifiche e/o integrazioni per essere aggiornata in merito ad eventuali nuovi trattamenti o a trattamenti già in corso e, ancora, qualora sia necessario adeguarla a nuovi interventi normativi in materia. Sarà nostra cura darLe evidenza della data dell’ultimo aggiornamento intervenuto all’inizio della presente Informativa nella sezione “Ultimo aggiornamento”.</p>
   </main>
 
 <?php include __DIR__ . '/footer.php'; ?>
